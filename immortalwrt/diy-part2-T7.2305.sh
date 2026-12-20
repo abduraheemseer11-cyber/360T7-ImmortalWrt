@@ -111,25 +111,25 @@ START=99
 
 boot() {
     # 锁定双核性能模式
-    for i in 0 1; do echo "performance" > /sys/devices/system/cpu/cpu\\\$i/cpufreq/scaling_governor; done
+    for i in 0 1; do echo "performance" > /sys/devices/system/cpu/cpu\$i/cpufreq/scaling_governor; done
 
     # 寻找经脉：自动匹配 15100000.ethernet (网络) 和 10320000.crypto (加密)
-    ETH_IRQ=\\\$(grep "15100000.ethernet" /proc/interrupts | awk -F: '{print \\\$1}' | tr -d ' ' | head -n1)
-    CRYPTO_IRQ=\\\$(grep "10320000.crypto" /proc/interrupts | awk -F: '{print \\\$1}' | tr -d ' ')
+    ETH_IRQ=\$(grep "15100000.ethernet" /proc/interrupts | awk -F: '{print \$1}' | tr -d ' ' | head -n1)
+    CRYPTO_IRQ=\$(grep "10320000.crypto" /proc/interrupts | awk -F: '{print \$1}' | tr -d ' ')
 
     # [核心修正：全员皆兵策略]
     # 中断处理（硬中断）仍然可以稍微偏向 Core 0，但 Mask 设为 3 (双核参与)
-    [ -n "\\\$ETH_IRQ" ] && echo "3" > "/proc/irq/\\\$ETH_IRQ/smp_affinity"
-    for irq in \\\$CRYPTO_IRQ; do echo "3" > "/proc/irq/\\\$irq/smp_affinity"; done
+    [ -n "\$ETH_IRQ" ] && echo "3" > "/proc/irq/\$ETH_IRQ/smp_affinity"
+    for irq in \$CRYPTO_IRQ; do echo "3" > "/proc/irq/\$irq/smp_affinity"; done
 
     # [RPS 核心合闸：全核心处理协议栈]
     # 撤销硬隔离，让流量在双核间自由流动 (Mask 3)
-    for x in /sys/class/net/eth*/queues/rx-*/rps_cpus; do echo "3" > "\\\$x"; done
-    for x in /sys/class/net/eth*/queues/tx-*/xps_cpus; do echo "3" > "\\\$x"; done
+    for x in /sys/class/net/eth*/queues/rx-*/rps_cpus; do echo "3" > "\$x"; done
+    for x in /sys/class/net/eth*/queues/tx-*/xps_cpus; do echo "3" > "\$x"; done
     
     # 极大化 RFS 预算，防止大流量下的套接字冲突
     echo "32768" > /proc/sys/net/core/rps_sock_flow_entries
-    for x in /sys/class/net/eth*/queues/rx-*/rps_flow_cnt; do echo "4096" > "\\\$x"; done
+    for x in /sys/class/net/eth*/queues/rx-*/rps_flow_cnt; do echo "4096" > "\$x"; done
 
     # [PPE 卸载逻辑：真正的降压药]
     # 强制将流量引流至硬件 PPE，绕过 CPU 协议栈
@@ -185,9 +185,11 @@ sed -i '/exit 0/i \
 sysctl -w net.netfilter.nf_flow_table_hw=1 \
 modprobe crypto_safexcel 2>/dev/null' package/base-files/files/etc/rc.local
 
+# --- إصلاح تعارض libustream و luci-ssl ---
+sed -i 's/^CONFIG_PACKAGE_libustream-mbedtls=y/# CONFIG_PACKAGE_libustream-mbedtls is not set/' .config
+sed -i 's/^CONFIG_PACKAGE_luci-ssl=y/# CONFIG_PACKAGE_luci-ssl is not set/' .config
+echo "CONFIG_PACKAGE_libustream-openssl=y" >> .config
+echo "CONFIG_PACKAGE_luci-ssl-openssl=y" >> .config
+
 ./scripts/feeds update -a && ./scripts/feeds install -a
 make defconfig
-
-# --- إصلاح تعارض libustream ---
-sed -i 's/^CONFIG_PACKAGE_libustream-mbedtls=y/# CONFIG_PACKAGE_libustream-mbedtls is not set/' .config
-echo "CONFIG_PACKAGE_libustream-openssl=y" >> .config
