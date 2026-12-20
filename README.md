@@ -1,44 +1,57 @@
-**English** | [中文](https://p3terx.com/archives/build-openwrt-with-github-actions.html)
+# 360T7 ImmortalWrt — AbduRaheem / SAKHR_TECHNOLOGI
 
-# Actions-OpenWrt
+مستودع مخصص لبناء فريموير **ImmortalWrt 24.10 (Kernel 6.6)** لراوتر **Qihoo 360T7 (MT7981B)** عبر GitHub Actions، بإعدادات افتراضية مطابقة لفريموير **AbduRaheem / SAKHR_TECHNOLOGI**.
 
-[![LICENSE](https://img.shields.io/github/license/mashape/apistatus.svg?style=flat-square&label=LICENSE)](https://github.com/P3TERX/Actions-OpenWrt/blob/master/LICENSE)
-![GitHub Stars](https://img.shields.io/github/stars/P3TERX/Actions-OpenWrt.svg?style=flat-square&label=Stars&logo=github)
-![GitHub Forks](https://img.shields.io/github/forks/P3TERX/Actions-OpenWrt.svg?style=flat-square&label=Forks&logo=github)
+## ⚙️ الإعدادات الافتراضية المدمجة
 
-A template for building OpenWrt with GitHub Actions
+| العنصر | القيمة |
+|---|---|
+| الجهاز | Qihoo 360T7 (MediaTek MT7981B, 256MB RAM, 128MB NAND) |
+| الإصدار | ImmortalWrt 24.10 (Kernel 6.6) |
+| عنوان IP | `192.168.1.20` |
+| اسم المضيف | `SAKHR_TECHNOLOGI` |
+| شبكة 2.4GHz | `AbduRaheem_2G` (بدون تشفير، isolate=1) |
+| شبكة 5GHz | `AbduRaheem_5G` (بدون تشفير، isolate=1) |
+| قدرة الإرسال | `40 dBm` (حسب إعدادات الفريموير الأصلي) |
+| البلد | `PA` (بنما) |
+| الثيم | Argon (`luci-theme-argon`) |
+| اللغة الافتراضية | English (`en`) |
+| اللغات المتاحة | English + العربية (`luci-i18n-base-ar`) |
+| اللغة الصينية | معطّلة بالكامل |
+| المنطقة الزمنية | `America/Panama` (`EST5`) |
+| منفذ الويب | `80` فقط (uHTTPd، `redirect_https=0`) |
+| منفذ HTTPS (443) | مغلق افتراضياً، ويمكن تفعيله لاحقاً من LuCI ← System ← Administration |
+| SSH (22) | غير مفعّل افتراضياً (كما في الفريموير الحالي) |
 
-## Usage
+## 📁 ملفات التخصيص
 
-- Click the [Use this template](https://github.com/P3TERX/Actions-OpenWrt/generate) button to create a new repository.
-- Generate `.config` files using [Lean's OpenWrt](https://github.com/coolsnowwolf/lede) source code. ( You can change it through environment variables in the workflow file. )
-- Push `.config` file to the GitHub repository.
-- Select `Build OpenWrt` on the Actions page.
-- Click the `Run workflow` button.
-- When the build is complete, click the `Artifacts` button in the upper right corner of the Actions page to download the binaries.
+- `files/etc/config/network` — IP `192.168.1.20` وإعدادات الجسر
+- `files/etc/config/wireless` — الشبكات اللاسلكية و`txpower 40`
+- `files/etc/config/system` — اسم المضيف `SAKHR_TECHNOLOGI` والتوقيت
+- `files/etc/config/luci` — الثيم `argon` واللغة `en`
+- `files/etc/config/uhttpd` — منفذ `80` فقط
+- `immortalwrt/config.360T7-Openwrt-24.10-6.6.bak` — حزم البناء (Argon، العربية، SSL)
+- `immortalwrt/diy-part2-T7.2305.sh` — تعديلات البناء
 
-## Tips
+## 🚀 طريقة البناء
 
-- It may take a long time to create a `.config` file and build the OpenWrt firmware. Thus, before create repository to build your own firmware, you may check out if others have already built it which meet your needs by simply [search `Actions-Openwrt` in GitHub](https://github.com/search?q=Actions-openwrt).
-- Add some meta info of your built firmware (such as firmware architecture and installed packages) to your repository introduction, this will save others' time.
+1. اذهب إلى تبويب **Actions** في المستودع.
+2. اختر سير العمل: **`OpenWrt 360T7 Openwrt-24.10-6.6-Stable`**.
+3. اضغط **Run workflow**، واترك:
+   - Branch: `main`
+   - SSH connection to Actions: `false`
+4. اضغط **Run workflow** الأخضر.
+5. انتظر 1–2 ساعة حتى انتهاء البناء.
+6. بعد اكتمال البناء بنجاح، نزّل ملف الفريموير من قسم **Artifacts** (ملف `sysupgrade.bin`).
 
-## Credits
+> ⚠️ **مهم:** لا تستخدم سير العمل `Extbird` أو `PSW-Extbird` أو `MakeCfg-*` لأنها لا تحتوي تعديلات هذا المستودع. استخدم فقط **Stable**.
 
-- [Microsoft Azure](https://azure.microsoft.com)
-- [GitHub Actions](https://github.com/features/actions)
-- [OpenWrt](https://github.com/openwrt/openwrt)
-- [Lean's OpenWrt](https://github.com/coolsnowwolf/lede)
-- [tmate](https://github.com/tmate-io/tmate)
-- [mxschmitt/action-tmate](https://github.com/mxschmitt/action-tmate)
-- [csexton/debugger-action](https://github.com/csexton/debugger-action)
-- [Cowtransfer](https://cowtransfer.com)
-- [WeTransfer](https://wetransfer.com/)
-- [Mikubill/transfer](https://github.com/Mikubill/transfer)
-- [softprops/action-gh-release](https://github.com/softprops/action-gh-release)
-- [ActionsRML/delete-workflow-runs](https://github.com/ActionsRML/delete-workflow-runs)
-- [dev-drprasad/delete-older-releases](https://github.com/dev-drprasad/delete-older-releases)
-- [peter-evans/repository-dispatch](https://github.com/peter-evans/repository-dispatch)
+## ⚠️ ملاحظات قبل التفليش
 
-## License
+- احتفظ بنسخة احتياطية من قسم **Factory / ART** الخاص براوترك قبل أي تفليش؛ فهو يحتوي بيانات معايرة الواي فاي وعنوان MAC.
+- الفريموير المبني هو **ImmortalWrt 24.10 (نواة 6.6)**، أحدث من إصدار 23.05 الأصلي، مع الحفاظ على نفس الإعدادات والواجهة والمنافذ.
+- لتفعيل HTTPS لاحقاً على المنفذ 443: من واجهة LuCI اذهب إلى **System ← Administration ← HTTP(S) Access**.
 
-[MIT](https://github.com/P3TERX/Actions-OpenWrt/blob/main/LICENSE) © [**P3TERX**](https://p3terx.com)
+## 📌 المصدر
+
+مبني على قالب [redfrog999/360T7-OpenWrt](https://github.com/redfrog999/360T7-OpenWrt) ومصدر [NicolasMe9907/immortalwrt-mt798x-6.6](https://github.com/NicolasMe9907/immortalwrt-mt798x-6.6).
