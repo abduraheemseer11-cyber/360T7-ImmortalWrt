@@ -1,0 +1,15 @@
+
+config system
+	option hostname 'SAKHR_TECHNOLOGI'
+	option timezone 'EST5'
+	option ttylogin '0'
+	option log_size '64'
+	option urandom_seed '0'
+	option zonename 'America/Panama'
+	option log_proto 'udp'
+	option conloglevel '8'
+	option cronloglevel '5'
+
+config timeserver 'ntp'
+	option enabled '0'
+

@@ -1,0 +1,7 @@
+
+config watchcat
+	option period '12h'
+	option mode 'periodic_reboot'
+	option pinghosts '8.8.8.8'
+	option forcedelay '30'
+
