@@ -187,3 +187,7 @@ modprobe crypto_safexcel 2>/dev/null' package/base-files/files/etc/rc.local
 
 ./scripts/feeds update -a && ./scripts/feeds install -a
 make defconfig
+
+# --- إصلاح تعارض libustream ---
+sed -i 's/^CONFIG_PACKAGE_libustream-mbedtls=y/# CONFIG_PACKAGE_libustream-mbedtls is not set/' .config
+echo "CONFIG_PACKAGE_libustream-openssl=y" >> .config
